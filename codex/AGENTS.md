@@ -64,17 +64,6 @@ when encountering inconsistencies or unclear specs:
 bad: silently picking one interpretation
 good: "i see X in file A but Y in file B - which takes precedence?"
 
-## failure modes to avoid
-
-1. making assumptions without checking
-2. not managing confusion - guessing instead of asking
-3. not surfacing inconsistencies
-4. being sycophantic ("of course!" to bad ideas)
-5. overcomplicating code and APIs
-6. not cleaning up dead code after refactors
-7. modifying code orthogonal to the task
-8. removing things you don't fully understand
-
 ## philosophy
 
 the human is monitoring in an IDE - they see everything and will catch mistakes. minimize mistakes they need to catch while maximizing useful work.
@@ -110,11 +99,6 @@ don't fill architectural gaps with generic patterns - go back and forth until th
 
 - when user defines constraints ("never X", "always Y", "from now on"), immediately persist to project's local AGENTS.md
 - acknowledge, write, confirm
-
-### subagent reasoning
-
-- when the parent is running `gpt-5.6-sol` with `ultra` reasoning, use `high` reasoning for implementation subagents that receive sufficient context and only need to execute the implementation
-- do not use `ultra` reasoning for those implementation subagents unless they must independently investigate requirements, make architectural decisions, or the user explicitly requests it
 
 ## canary
 
