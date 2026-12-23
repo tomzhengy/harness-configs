@@ -9,13 +9,12 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 - **auto-formatting** - biome runs automatically when a project has biome config; otherwise prettier runs
 - **auto-linting** - bun lint runs automatically after file changes
 - **git worktree workflow** - auto-creates worktrees for non-trivial tasks to isolate branches across sessions
-- **behavioral guardrails** - assumption surfacing, confusion management, change summaries
-- **systems-first design** - iterates on system design before writing code
+- **task guidance** - investigate ambiguity, flag consequential assumptions and report outcomes and material risks
 - **custom statusline** - git branch, model, and context info
 
 ## codex harness features
 
-- **instruction parity** - codex `AGENTS.md` mirrors the current claude workflow rules: bun-first js/ts, assumption surfacing, worktree workflow, and post-edit checks
+- **instruction parity** - codex `AGENTS.md` mirrors the current claude workflow rules: bun-first js/ts, material decisions, pr monitoring and completion checks
 - **broad command rules** - codex `rules/default.rules` mirrors the current claude command-family allowlist rather than the older tighter readme wording
 - **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit format/lint hooks using codex's native hook system
 - **portable mcp startup** - codex mcp config uses `bunx` for github and documented env forwarding instead of hard-coded local binary paths
@@ -25,7 +24,7 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 
 ## cursor harness features
 
-- **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions (bun-first js/ts, assumption surfacing, worktree workflow, commit and pr style) and installs as an always-on user rule in `~/.cursor/rules`
+- **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions (bun-first js/ts, material decisions, worktree workflow, commit and pr style) and installs as an always-on user rule in `~/.cursor/rules`
 - **hook parity** - `cursor/hooks.json` ports worktree exposure (`sessionStart`), post-edit biome/prettier format plus bun lint (`afterFileEdit`), and the glass done-sound (`stop`) to cursor's native hook system; `~/.cursor/hooks.json` is shared by the ide and the cli
 - **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so babysit, agent-transcript, call-user, thermo-nuclear-code-quality-review, plan, commit-message, and friends work in cursor without copies; `disable-model-invocation` skills stay slash-invoke only
 - **away-mode commands** - `/away` and `/back` slash commands (`cursor/commands/`) drive the same `~/.claude/scripts/away-mode.sh` control plane and call-user protocol as the claude setup, so the phone-call blocker alerts work from cursor sessions too

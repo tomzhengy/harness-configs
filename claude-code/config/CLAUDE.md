@@ -20,14 +20,7 @@
 
 ## bash
 
-- avoid commands that cause output buffering issues
-- do not pipe output through `head`, `tail`, `less`, or `more` when monitoring or checking command output
-- do not use `| head -n X` or `| tail -n X` to truncate output - these cause buffering problems
-- instead, let commands complete fully, or use `--max-lines` flags if the command supports them
-- for log monitoring, prefer reading files directly rather than piping through filters
-- run commands directly without pipes when possible
-- if you need to limit output, use command-specific flags (e.g., `git log -n 10` instead of `git log | head -10`)
-- avoid chained pipes that can cause output to buffer indefinitely
+- avoid buffering when checking output or logs by reading files directly or using command limits like `git log -n 10`. avoid piping through `head`, `tail`, `less`, or `more`.
 
 ## git commits
 
@@ -37,67 +30,30 @@
 - no signatures or co-authored-by lines
 - commit after completing each task
 
+## pr monitoring
+
+- automatically monitor each pr you open in this session every 15 minutes until merged or closed. keep one watcher per pr. never use cloud watchers.
+- check ci, mergeability and review feedback directly. delegate only substantive investigation or fixes when useful. skip delegation on quiet checks.
+- fix conflicts, failing checks and valid review findings on the existing branch. verify, push, reply and resolve threads where supported. never merge or open a duplicate pr.
+- keep one compact findings table with time, finding, action and status. update the scan count and last check time even when nothing changed.
+
 ## behavior
 
-### assumption surfacing
+- investigate unclear requirements first. ask only when an unresolved choice materially affects the outcome. surface only consequential assumptions that remain.
+- respect the existing architecture and resolve material design decisions before implementing changes.
+- format edited files as you go. when the change is complete, run the relevant lint, type checks or tests before committing.
+- report the outcome, verification and material risks concisely, including any checks that failed or could not run.
+- save durable preferences in the narrowest applicable `CLAUDE.md` or user configuration. keep temporary task constraints out of standing instructions.
 
-when implementing anything non-trivial, state assumptions at the beginning and at the end. always try to eliminate assumptions via research or testing when possible.
-
-```
-ASSUMPTIONS:
-1. [assumption]
-2. [assumption]
-```
-
-never silently fill in ambiguous requirements.
-
-### confusion management
-
-when encountering inconsistencies or unclear specs:
-
-1. stop - do not guess
-2. name the specific confusion
-3. ask the clarifying question
-4. wait for resolution
-
-bad: silently picking one interpretation
-good: "i see X in file A but Y in file B - which takes precedence?"
-
-## failure modes to avoid
-
-1. making assumptions without checking
-2. not managing confusion - guessing instead of asking
-3. not surfacing inconsistencies
-4. being sycophantic ("of course!" to bad ideas)
-5. overcomplicating code and APIs
-6. not cleaning up dead code after refactors
-7. modifying code orthogonal to the task
-8. removing things you don't fully understand
+## don'ts
 
 - never merge prs for me. this covers `gh pr merge`, the github mcp merge tool, auto-merge, and the `/merge` skill. you can open prs, push commits, and tell me they are ready to merge, but i always do the final merge myself. if you think a merge is needed, ask.
 
-## principles
-
-### scaling
+## scaling
 
 - validate at small scale before scaling up
 - run a sub-minute version first to verify the full pipeline works
 - when scaling, only the scale parameter should change
-
-### systems-first
-
-for complex features, iterate on the system design before writing code:
-
-- what are the boundaries? what should each component know/not know?
-- what are the invariants? what must always be true?
-- how does this decompose? what's the natural structure?
-
-don't fill architectural gaps with generic patterns - go back and forth until the design is clear. implementation is the easy part.
-
-### constraint-persistence
-
-- when user defines constraints ("never X", "always Y", "from now on"), immediately persist to project's local CLAUDE.md
-- acknowledge, write, confirm
 
 ## Picking the right models for workflows and subagents
 
