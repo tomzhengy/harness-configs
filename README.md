@@ -7,7 +7,7 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 - **granular bash permissions** - read-only commands auto-allowed, write commands (git add/commit/merge/checkout/worktree) explicitly permitted
 - **sound notifications** - async ping on permission prompts, idle prompts, auth, elicitations, and plan mode responses; glass sound when done
 - **auto-formatting** - biome runs automatically when a project has biome config; otherwise prettier runs
-- **auto-linting** - bun lint runs automatically after file changes
+- **validation** - run relevant checks when the change is complete
 - **git worktree workflow** - auto-creates worktrees for non-trivial tasks to isolate branches across sessions
 - **task guidance** - investigate ambiguity, flag consequential assumptions and report outcomes and material risks
 - **custom statusline** - git branch, model, and context info
@@ -16,7 +16,7 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 
 - **instruction parity** - codex `AGENTS.md` mirrors the current claude workflow rules: bun-first js/ts, material decisions, pr monitoring and completion checks
 - **broad command rules** - codex `rules/default.rules` mirrors the current claude command-family allowlist rather than the older tighter readme wording
-- **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit format/lint hooks using codex's native hook system
+- **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit formatting using codex's native hook system
 - **portable mcp startup** - codex mcp config uses `bunx` for github and documented env forwarding instead of hard-coded local binary paths
 - **skill-based workflow ports** - local skills cover planning, commit messages, transcript redaction, worktree merges, and code review
 - **strict review skill** - codex includes the thermo-nuclear code quality review skill from the claude setup as an explicit/manual skill
@@ -25,7 +25,7 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 ## cursor harness features
 
 - **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions (bun-first js/ts, material decisions, worktree workflow, commit and pr style) and installs as an always-on user rule in `~/.cursor/rules`
-- **hook parity** - `cursor/hooks.json` ports worktree exposure (`sessionStart`), post-edit biome/prettier format plus bun lint (`afterFileEdit`), and the glass done-sound (`stop`) to cursor's native hook system; `~/.cursor/hooks.json` is shared by the ide and the cli
+- **hook parity** - `cursor/hooks.json` ports worktree exposure (`sessionStart`), post-edit biome/prettier formatting (`afterFileEdit`), and the glass done-sound (`stop`) to cursor's native hook system; `~/.cursor/hooks.json` is shared by the ide and the cli
 - **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so babysit, agent-transcript, call-user, thermo-nuclear-code-quality-review, plan, commit-message, and friends work in cursor without copies; `disable-model-invocation` skills stay slash-invoke only
 - **away-mode commands** - `/away` and `/back` slash commands (`cursor/commands/`) drive the same `~/.claude/scripts/away-mode.sh` control plane and call-user protocol as the claude setup, so the phone-call blocker alerts work from cursor sessions too
 - **custom statusline** - `cursor/statusline.sh` ports the claude statusline (dir, git branch, model, context usage) to the cursor cli statusLine spec, in cool blue to tell cursor sessions apart from claude's warm orange
@@ -42,7 +42,7 @@ open claude code and paste this:
 Install harness-configs: run git clone --depth 1 https://github.com/tomzhengy/harness-configs.git ~/.claude/skills/_harness-configs && cd ~/.claude/skills/_harness-configs && ./setup.sh
 ```
 
-claude will clone the repo and run the setup script. the script merges settings into your existing config (additive only, never removes your settings), appends CLAUDE.md instructions, and copies rules and skills into place. existing files are backed up before modification.
+claude will clone the repo and run the setup script. the script merges settings into your existing config (preserves custom hooks and removes the old per-edit lint command), appends CLAUDE.md instructions, and copies rules and skills into place. existing files are backed up before modification.
 
 requires `jq` (`brew install jq` on macOS, `sudo apt-get install jq` on linux).
 
@@ -192,7 +192,7 @@ setup.sh                        # install script (./setup.sh or ./setup.sh --lin
 
 claude-code/
   config/
-    settings.json           # model, permissions, statusline, hooks (biome, lint, sounds)
+    settings.json           # model, permissions, statusline, hooks (biome, prettier, sounds)
     mcp.json                # reference MCP server entries for ~/.claude.json
     CLAUDE.md               # global instructions (style, behavior, principles)
     statusline-command.sh   # custom statusline with git branch, model, context
@@ -220,7 +220,7 @@ cursor/
   hooks.json               # cursor lifecycle hooks (ide + cli)
   hooks/
     expose-worktrees.sh    # surfaces cursor-managed worktrees as sibling symlinks
-    post-edit-format.sh    # best-effort biome/prettier plus bun lint after edits
+    post-edit-format.sh    # best-effort biome/prettier after edits
     sound.sh               # non-blocking macos sound helper for hooks
   rules/
     global.mdc             # global instructions ported from CLAUDE.md/AGENTS.md
@@ -236,7 +236,7 @@ codex/
   hooks.json               # codex lifecycle hooks
   hooks/
     expose-worktrees.sh    # surfaces managed codex worktrees as sibling symlinks
-    post-edit-format.sh    # best-effort biome/prettier plus bun lint after edits
+    post-edit-format.sh    # best-effort biome/prettier after edits
     sound.sh               # non-blocking macos sound helper for hooks
   rules/
     default.rules          # mirrored command allow rules

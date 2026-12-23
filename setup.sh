@@ -81,8 +81,11 @@ elif [ ! -f "$TARGET_SETTINGS" ]; then
     echo "  copied settings.json (new install)"
 else
     backup_file "$TARGET_SETTINGS"
-    jq -s '
-        .[0] as $base | .[1] as $patch |
+    # remove only the old harness lint hook, preserving custom commands
+    legacy_lint="[ -f bun.lockb ] && grep -q '\"lint\"' package.json 2>/dev/null && bun run lint 2>/dev/null || true"
+    jq -s --arg legacy_lint "$legacy_lint" '
+        (.[0] | del(.hooks.PostToolUse[]? | select(.matcher == "Edit|Write") |
+            .hooks[]? | select(. == {type: "command", command: $legacy_lint}))) as $base | .[1] as $patch |
 
         # merge permissions.allow: union
         (($base.permissions.allow // []) + (($patch.permissions.allow // []) - ($base.permissions.allow // []))) as $merged_allow |

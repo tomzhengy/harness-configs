@@ -37,13 +37,4 @@ if [ "$formatted" = "0" ]; then
   bunx prettier --write --ignore-unknown "$abs" >/dev/null 2>&1 || true
 fi
 
-# best-effort lint from the workspace root when it is a bun project with a lint script
-if [ -n "$root" ] && [ -f "$root/package.json" ]; then
-  if [ -f "$root/bun.lock" ] || [ -f "$root/bun.lockb" ]; then
-    if grep -q '"lint"' "$root/package.json" 2>/dev/null; then
-      (cd "$root" && bun run lint) >/dev/null 2>&1 || true
-    fi
-  fi
-fi
-
 exit 0

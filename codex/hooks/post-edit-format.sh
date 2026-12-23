@@ -63,13 +63,6 @@ format_file() {
   bunx prettier --write --ignore-unknown "$abs" >/dev/null 2>&1 || true
 }
 
-run_lint() {
-  [ -f package.json ] || return 0
-  [ -f bun.lock ] || [ -f bun.lockb ] || return 0
-  grep -q '"lint"' package.json 2>/dev/null || return 0
-  bun run lint >/dev/null 2>&1 || true
-}
-
 tmp="${TMPDIR:-/tmp}/codex-edited-files.$$"
 {
   files_from_json
@@ -80,7 +73,5 @@ while IFS= read -r file; do
   format_file "$file"
 done < "$tmp"
 rm -f "$tmp"
-
-run_lint
 
 exit 0
