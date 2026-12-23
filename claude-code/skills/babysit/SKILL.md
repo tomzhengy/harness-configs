@@ -23,20 +23,17 @@ parse these from the arguments given to /babysit. if none given, use the default
 
 ## each cycle (what THIS session does)
 
-Keep this session lean. Do not do the heavy scanning/fixing inline here - delegate
-each PR to a subagent so the noisy work stays isolated and this session only
-accumulates short summaries. Steps:
-
 1. discover the target PRs authored by the user:
-   `gh search prs --author @me --state open --json repository,number,title,url,headRefName`
+   `gh search prs --author @me --state open --json repository,number,title,url`
    if a scope arg was given, filter to that org or repo. de-dupe. if there are no
    open PRs, print a one-line "no open PRs this cycle" and skip to scheduling.
 
-2. for EACH open PR, spawn a subagent (Agent tool, general-purpose) and hand it the
-   per-PR cycle brief below along with the PR's repo (owner/name), number, url, and
-   head branch. run the subagents in parallel (one message, multiple Agent calls).
-   each subagent does the full fix cycle and returns ONE tight line: what it found,
-   what it did, and status.
+2. check each PR directly for unresolved feedback, failed checks and base
+   changes. use `gh pr view <num> --repo <repo> --json state,headRefName,baseRefName,mergeable,mergeStateStatus`
+   for branch and merge status. skip clean PRs and those with another active watcher.
+   delegate only when substantive investigation or fixes would benefit from a
+   separate agent. give it the PR, branch, relevant context and findings below.
+   keep one writer per PR. do not repeat checks already completed this cycle.
 
 3. print a compact summary for this cycle - one line per PR that had activity
    (repo#num - what was done - status). PRs with nothing to do get no line. end with
@@ -45,7 +42,7 @@ accumulates short summaries. Steps:
 
 4. schedule the next cycle (see "scheduling" below).
 
-## per-PR cycle brief (what EACH subagent does)
+## per-PR checks and fixes
 
 You are babysitting one PR: `<repo> #<num>` on branch `<head>`. Fix what needs
 fixing, push, reply to reviewers, and report back one line. Never merge.
@@ -58,11 +55,9 @@ fixing, push, reply to reviewers, and report back one line. Never merge.
    b. failing CI / status checks: `gh pr checks <num> --repo <repo>`. for any
    failing check, read its logs (`gh run view <run-id> --log-failed`) to find the
    root cause.
-   c. build issues: check out the PR branch locally and confirm it builds/typechecks
-   with the repo's own tooling (bun install + bun run build / tsc / biome / lint /
-   tests). reproduce failures locally when possible.
+   c. reproduce build issues locally when useful. validate fixes with the repo's
+   relevant checks before pushing.
    d. base sync / merge conflicts:
-   `gh pr view <num> --repo <repo> --json mergeable,mergeStateStatus,baseRefName`.
    use the PR's actual baseRefName (some repos target `dev`, not `main`).
    mergeStateStatus BEHIND = base advanced with no conflicts; mergeable
    CONFLICTING / mergeStateStatus DIRTY = real conflicts with base.
@@ -127,7 +122,7 @@ fixing, push, reply to reviewers, and report back one line. Never merge.
 5. return ONE line: `<repo>#<num> - <what you did this cycle> - <status>`. if nothing
    needed doing, return `<repo>#<num> - clean`.
 
-hard rules for every subagent:
+rules for the session and any delegated agents:
 
 - never merge the PR (no `gh pr merge`, no auto-merge, no `/merge`). fix, push, reply
   only - the user does the final merge.
