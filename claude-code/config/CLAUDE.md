@@ -83,6 +83,5 @@ skip worktree creation if:
 ## shared project instructions and skills
 
 - follow the applicable `AGENTS.md` files loaded alongside `CLAUDE.md` for each project.
-- use `plan` for implementation plans and `commit-message` for one-line conventional commit titles.
-- use `code-reviewer`, `code-simplifier`, and `thermo-nuclear-code-quality-review` only when requested or when a targeted follow-up pass is clearly warranted.
+- use `thermo-nuclear-code-quality-review` only when requested or when a targeted follow-up pass is clearly warranted.
 - read each skill's `SKILL.md` before using it.

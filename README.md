@@ -17,14 +17,13 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 - **broad command rules** - codex `rules/default.rules` mirrors the current claude command-family allowlist rather than the older tighter readme wording
 - **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit formatting using codex's native hook system
 - **portable mcp startup** - codex mcp config uses `bunx` for github and documented env forwarding instead of hard-coded local binary paths
-- **skill-based workflow ports** - local skills cover planning, commit messages, and code review
 - **strict review skill** - codex includes the thermo-nuclear code quality review skill from the claude setup as an explicit/manual skill
 - **explicit native gaps** - codex does not currently replicate claude's custom statusline scripting, transcript scroll keybinding, or claude-only plugin marketplace entries in this repo
 
 ## cursor harness features
 
 - **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions as an always-on user rule
-- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so they work in cursor without copies
+- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so the review skill works in cursor without copies
 
 ## installation
 
@@ -192,10 +191,6 @@ codex/
   rules/
     default.rules          # mirrored command allow rules
   skills/                  # shared: setup.sh also installs these for claude
-    plan/                  # implementation planning skill
-    commit-message/        # commit title generation skill
-    code-reviewer/         # manual-use only review skill
-    code-simplifier/       # manual-use only simplification skill
     thermo-nuclear-code-quality-review/
                             # manual-use strict maintainability review skill
 ```
