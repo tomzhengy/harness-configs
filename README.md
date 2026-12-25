@@ -5,7 +5,6 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 ## claude code features
 
 - **granular bash permissions** - read-only commands auto-allowed, write commands (git add/commit/merge/checkout/worktree) explicitly permitted
-- **sound notifications** - async ping on permission prompts, idle prompts, auth, elicitations, and plan mode responses; glass sound when done
 - **auto-formatting** - biome runs automatically when a project has biome config; otherwise prettier runs
 - **validation** - run relevant checks when the change is complete
 - **git worktree workflow** - auto-creates worktrees for non-trivial tasks to isolate branches across sessions
@@ -18,19 +17,18 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 - **broad command rules** - codex `rules/default.rules` mirrors the current claude command-family allowlist rather than the older tighter readme wording
 - **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit formatting using codex's native hook system
 - **portable mcp startup** - codex mcp config uses `bunx` for github and documented env forwarding instead of hard-coded local binary paths
-- **skill-based workflow ports** - local skills cover planning, commit messages, transcript redaction, worktree merges, and code review
+- **skill-based workflow ports** - local skills cover planning, commit messages, worktree merges, and code review
 - **strict review skill** - codex includes the thermo-nuclear code quality review skill from the claude setup as an explicit/manual skill
-- **explicit native gaps** - codex does not currently replicate claude's custom statusline scripting, transcript scroll keybinding, away/back phone-call commands, babysit's claude-specific loop scheduling, or claude-only plugin marketplace entries in this repo
+- **explicit native gaps** - codex does not currently replicate claude's custom statusline scripting, transcript scroll keybinding, or claude-only plugin marketplace entries in this repo
 
 ## cursor harness features
 
 - **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions (bun-first js/ts, material decisions, worktree workflow, commit and pr style) and installs as an always-on user rule in `~/.cursor/rules`
 - **hook parity** - `cursor/hooks.json` ports worktree exposure (`sessionStart`), post-edit biome/prettier formatting (`afterFileEdit`), and the glass done-sound (`stop`) to cursor's native hook system; `~/.cursor/hooks.json` is shared by the ide and the cli
-- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so babysit, agent-transcript, call-user, thermo-nuclear-code-quality-review, plan, commit-message, and friends work in cursor without copies; `disable-model-invocation` skills stay slash-invoke only
-- **away-mode commands** - `/away` and `/back` slash commands (`cursor/commands/`) drive the same `~/.claude/scripts/away-mode.sh` control plane and call-user protocol as the claude setup, so the phone-call blocker alerts work from cursor sessions too
+- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so plan, commit-message, code-reviewer, and friends work in cursor without copies; `disable-model-invocation` skills stay slash-invoke only
 - **custom statusline** - `cursor/statusline.sh` ports the claude statusline (dir, git branch, model, context usage) to the cursor cli statusLine spec, in cool blue to tell cursor sessions apart from claude's warm orange
 - **cli notifications + max permissions** - `cursor/cli-config.json` keeps the full-permission allowlist and adds os notifications plus the statusline wiring
-- **explicit native gaps** - cursor has no permission-prompt hook event (enable the ide's built-in agent notification sound instead), no user-global instructions file for the cli (the rules dir is ide-side; project-level `AGENTS.md` still applies), and babysit's ScheduleWakeup rescheduling is claude-specific (cursor sessions should use the built-in /loop skill for recurring runs)
+- **explicit native gaps** - cursor has no permission-prompt hook event (enable the ide's built-in agent notification sound instead), no user-global instructions file for the cli (the rules dir is ide-side; project-level `AGENTS.md` still applies)
 
 ## installation
 
@@ -42,7 +40,7 @@ open claude code and paste this:
 Install harness-configs: run git clone --depth 1 https://github.com/tomzhengy/harness-configs.git ~/.claude/skills/_harness-configs && cd ~/.claude/skills/_harness-configs && ./setup.sh
 ```
 
-claude will clone the repo and run the setup script. the script merges settings into your existing config (preserves custom hooks and removes the old per-edit lint command), appends CLAUDE.md instructions, and copies rules and skills into place. existing files are backed up before modification.
+claude will clone the repo and run the setup script. the script merges settings into your existing config (preserves custom hooks and removes the old per-edit lint command), appends CLAUDE.md instructions, and copies skills into place. existing files are backed up before modification.
 
 requires `jq` (`brew install jq` on macOS, `sudo apt-get install jq` on linux).
 
@@ -86,7 +84,7 @@ set +a
 
 ### mcp servers
 
-use `claude-code/config/mcp.json` as a reference template and merge those entries into `~/.claude.json` with your API keys. the gpu bootstrap script handles this merge automatically.
+use `claude-code/config/mcp.json` as a reference template and merge those entries into `~/.claude.json` with your API keys.
 
 ### cursor setup
 
@@ -97,7 +95,7 @@ from the `harness-configs` directory, run:
 ./cursor/setup.sh --link   # symlinks for repo authors
 ```
 
-the script installs rules, commands, hooks, and the statusline script under `~/.cursor` (override with `CURSOR_HOME`), and merges `cursor/cli-config.json` into `~/.cursor/cli-config.json` with jq. `cli-config.json` is always merged as a real file, never symlinked, because the cursor cli rewrites it at runtime. existing files are backed up before modification. restart cursor afterwards so hooks, rules, and commands reload.
+the script installs rules, hooks, and the statusline script under `~/.cursor` (override with `CURSOR_HOME`), and merges `cursor/cli-config.json` into `~/.cursor/cli-config.json` with jq. `cli-config.json` is always merged as a real file, never symlinked, because the cursor cli rewrites it at runtime. existing files are backed up before modification. restart cursor afterwards so hooks and rules reload.
 
 skills are intentionally not duplicated for cursor: it discovers the claude skills in `~/.claude/skills` (installed by the root `setup.sh`) and codex skills natively.
 
@@ -192,25 +190,12 @@ setup.sh                        # install script (./setup.sh or ./setup.sh --lin
 
 claude-code/
   config/
-    settings.json           # model, permissions, statusline, hooks (biome, prettier, sounds)
+    settings.json           # model, permissions, statusline, hooks (biome, prettier)
     mcp.json                # reference MCP server entries for ~/.claude.json
     CLAUDE.md               # global instructions (style, behavior, principles)
     statusline-command.sh   # custom statusline with git branch, model, context
     expose-worktrees.sh     # surfaces claude worktrees as sibling symlinks
     keybindings.json        # transcript scroll keybinding
-
-  scripts/
-    away-mode.sh            # away-mode control plane (enable/disable)
-    call-me.sh              # twilio dial plane, gated by away mode
-
-  skills/
-    away/                   # /away - arm phone-call blocker alerts
-    back/                   # /back - disarm away mode
-    call-user/              # place a call on blockers while away
-    babysit/                # recurring open-PR maintenance loop
-    agent-transcript/       # redact and insert agent transcripts into PRs
-    thermo-nuclear-code-quality-review/
-                            # manual-use strict maintainability review skill
 
 cursor/
   setup.sh                 # cursor installer (copy or --link)
@@ -224,9 +209,6 @@ cursor/
     sound.sh               # non-blocking macos sound helper for hooks
   rules/
     global.mdc             # global instructions ported from CLAUDE.md/AGENTS.md
-  commands/
-    away.md                # /away - arm the phone-call blocker alerts
-    back.md                # /back - disarm away mode
 
 codex/
   setup.sh                 # codex installer (copy or --link)
@@ -240,8 +222,7 @@ codex/
     sound.sh               # non-blocking macos sound helper for hooks
   rules/
     default.rules          # mirrored command allow rules
-  skills/
-    agent-transcript/       # redact and insert agent transcripts into PRs
+  skills/                  # shared: setup.sh also installs these for claude
     plan/                  # implementation planning skill
     commit-message/        # commit title generation skill
     worktree-merge/        # worktree merge and cleanup skill

@@ -64,7 +64,7 @@ echo "=================================="
 echo ""
 
 # create target directories
-mkdir -p "$CLAUDE_DIR" "$CLAUDE_DIR/agents" "$CLAUDE_DIR/rules" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/scripts"
+mkdir -p "$CLAUDE_DIR" "$CLAUDE_DIR/skills"
 
 # --- settings.json ---
 echo "settings.json:"
@@ -216,34 +216,13 @@ install_file "$SRC_DIR/config/expose-worktrees.sh" "$CLAUDE_DIR/expose-worktrees
 chmod +x "$CLAUDE_DIR/expose-worktrees.sh"
 echo ""
 
-# --- scripts ---
-echo "scripts:"
-for file in "$SRC_DIR/scripts/"*; do
-    [ -f "$file" ] || continue
-    install_file "$file" "$CLAUDE_DIR/scripts/$(basename "$file")"
-    chmod +x "$CLAUDE_DIR/scripts/$(basename "$file")"
-done
-echo ""
-
-# --- agents ---
-echo "agents:"
-if [ "$MODE" = "link" ]; then
-    rm -rf "$CLAUDE_DIR/agents"
-    ln -sfn "$SRC_DIR/agents" "$CLAUDE_DIR/agents"
-    echo "  linked agents/"
-else
-    for file in "$SRC_DIR/agents/"*; do
-        [ -f "$file" ] || continue
-        install_file "$file" "$CLAUDE_DIR/agents/$(basename "$file")"
-    done
-fi
-echo ""
-
 # --- skills ---
+# shared with codex; the claude skill only makes sense inside codex
 echo "skills:"
-for skill_dir in "$SRC_DIR/skills/"*/; do
+for skill_dir in "$SRC_DIR/../codex/skills/"*/; do
     [ -d "$skill_dir" ] || continue
     skill_name="$(basename "$skill_dir")"
+    [ "$skill_name" = "claude" ] && continue
     if [ "$MODE" = "link" ]; then
         rm -rf "$CLAUDE_DIR/skills/$skill_name"
         ln -sfn "${skill_dir%/}" "$CLAUDE_DIR/skills/$skill_name"
