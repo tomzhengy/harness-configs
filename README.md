@@ -23,12 +23,8 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 
 ## cursor harness features
 
-- **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions (bun-first js/ts, material decisions, worktree workflow, commit and pr style) and installs as an always-on user rule in `~/.cursor/rules`
-- **hook parity** - `cursor/hooks.json` ports worktree exposure (`sessionStart`), post-edit biome/prettier formatting (`afterFileEdit`), and the glass done-sound (`stop`) to cursor's native hook system; `~/.cursor/hooks.json` is shared by the ide and the cli
-- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so plan, commit-message, code-reviewer, and friends work in cursor without copies; `disable-model-invocation` skills stay slash-invoke only
-- **custom statusline** - `cursor/statusline.sh` ports the claude statusline (dir, git branch, model, context usage) to the cursor cli statusLine spec, in cool blue to tell cursor sessions apart from claude's warm orange
-- **cli notifications + max permissions** - `cursor/cli-config.json` keeps the full-permission allowlist and adds os notifications plus the statusline wiring
-- **explicit native gaps** - cursor has no permission-prompt hook event (enable the ide's built-in agent notification sound instead), no user-global instructions file for the cli (the rules dir is ide-side; project-level `AGENTS.md` still applies)
+- **rule parity** - `cursor/rules/global.mdc` mirrors the current claude/codex global instructions as an always-on user rule
+- **skill cross-discovery** - cursor natively discovers skills from `~/.claude/skills` and the codex skill dirs, so they work in cursor without copies
 
 ## installation
 
@@ -86,18 +82,12 @@ set +a
 
 use `claude-code/config/mcp.json` as a reference template and merge those entries into `~/.claude.json` with your API keys.
 
-### cursor setup
-
-from the `harness-configs` directory, run:
+### cursor rules
 
 ```bash
-./cursor/setup.sh          # copy mode
-./cursor/setup.sh --link   # symlinks for repo authors
+mkdir -p ~/.cursor/rules
+cp cursor/rules/global.mdc ~/.cursor/rules/global.mdc
 ```
-
-the script installs rules, hooks, and the statusline script under `~/.cursor` (override with `CURSOR_HOME`), and merges `cursor/cli-config.json` into `~/.cursor/cli-config.json` with jq. `cli-config.json` is always merged as a real file, never symlinked, because the cursor cli rewrites it at runtime. existing files are backed up before modification. restart cursor afterwards so hooks and rules reload.
-
-skills are intentionally not duplicated for cursor: it discovers the claude skills in `~/.claude/skills` (installed by the root `setup.sh`) and codex skills natively.
 
 ### cursor mcp servers
 
@@ -112,9 +102,13 @@ restart cursor (or reload mcp servers in settings) after editing.
 
 ### cursor cli permissions
 
-`cursor/cli-config.json` grants the cursor cli (cursor-agent) full permissions: every shell command, read, write, web fetch, and mcp tool is auto-allowed with an empty deny list. it also enables os notifications and points the cli statusline at `~/.cursor/statusline.sh`. `cursor/setup.sh` merges it into `~/.cursor/cli-config.json` for you.
+`cursor/cli-config.json` is a reference template that grants the cursor cli (cursor-agent) full permissions: every shell command, read, write, web fetch, and mcp tool is auto-allowed with an empty deny list. copy it to `~/.cursor/cli-config.json` (global config):
 
-note: the permission grant is the persistent equivalent of running with `--force` / `--yolo`. only the cursor cli reads `cli-config.json`; the cursor ide app has its own auto-run setting in the app settings ui.
+```bash
+cp cursor/cli-config.json ~/.cursor/cli-config.json
+```
+
+note: this is the persistent equivalent of running with `--force` / `--yolo`. only the cursor cli reads `cli-config.json`; the cursor ide app has its own auto-run setting in the app settings ui.
 
 ### codex cli setup
 
@@ -198,15 +192,8 @@ claude-code/
     keybindings.json        # transcript scroll keybinding
 
 cursor/
-  setup.sh                 # cursor installer (copy or --link)
   mcp.json                 # reference MCP server entries (github) for ~/.cursor/mcp.json
-  cli-config.json          # cursor-agent config: full permissions, notifications, statusline
-  statusline.sh            # custom cli statusline with git branch, model, context
-  hooks.json               # cursor lifecycle hooks (ide + cli)
-  hooks/
-    expose-worktrees.sh    # surfaces cursor-managed worktrees as sibling symlinks
-    post-edit-format.sh    # best-effort biome/prettier after edits
-    sound.sh               # non-blocking macos sound helper for hooks
+  cli-config.json          # reference cursor-agent config granting full permissions
   rules/
     global.mdc             # global instructions ported from CLAUDE.md/AGENTS.md
 
