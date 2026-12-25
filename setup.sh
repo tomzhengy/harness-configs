@@ -217,12 +217,11 @@ chmod +x "$CLAUDE_DIR/expose-worktrees.sh"
 echo ""
 
 # --- skills ---
-# shared with codex; the claude skill only makes sense inside codex
+# shared with codex
 echo "skills:"
 for skill_dir in "$SRC_DIR/../codex/skills/"*/; do
     [ -d "$skill_dir" ] || continue
     skill_name="$(basename "$skill_dir")"
-    [ "$skill_name" = "claude" ] && continue
     if [ "$MODE" = "link" ]; then
         rm -rf "$CLAUDE_DIR/skills/$skill_name"
         ln -sfn "${skill_dir%/}" "$CLAUDE_DIR/skills/$skill_name"

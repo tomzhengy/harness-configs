@@ -132,7 +132,6 @@ mkdir -p "$CODEX_DIR"
 echo "config files:"
 install_file "$SCRIPT_DIR/config.toml" "$CODEX_DIR/config.toml"
 install_file "$SCRIPT_DIR/AGENTS.md" "$CODEX_DIR/AGENTS.md"
-install_file "$SCRIPT_DIR/instructions.md" "$CODEX_DIR/instructions.md"
 install_file "$SCRIPT_DIR/hooks.json" "$CODEX_DIR/hooks.json"
 echo ""
 

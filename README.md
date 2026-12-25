@@ -17,7 +17,7 @@ claude code and codex cli config files. please feel free to add suggestions!! i 
 - **broad command rules** - codex `rules/default.rules` mirrors the current claude command-family allowlist rather than the older tighter readme wording
 - **hook parity** - codex `hooks.json` ports worktree exposure, permission/stop sounds, and post-edit formatting using codex's native hook system
 - **portable mcp startup** - codex mcp config uses `bunx` for github and documented env forwarding instead of hard-coded local binary paths
-- **skill-based workflow ports** - local skills cover planning, commit messages, worktree merges, and code review
+- **skill-based workflow ports** - local skills cover planning, commit messages, and code review
 - **strict review skill** - codex includes the thermo-nuclear code quality review skill from the claude setup as an explicit/manual skill
 - **explicit native gaps** - codex does not currently replicate claude's custom statusline scripting, transcript scroll keybinding, or claude-only plugin marketplace entries in this repo
 
@@ -140,7 +140,6 @@ mkdir -p ~/.codex
 mkdir -p ~/.agents/skills
 ln -sf $(pwd)/codex/config.toml ~/.codex/config.toml
 ln -sf $(pwd)/codex/AGENTS.md ~/.codex/AGENTS.md
-ln -sf $(pwd)/codex/instructions.md ~/.codex/instructions.md
 ln -sf $(pwd)/codex/hooks.json ~/.codex/hooks.json
 ln -sfn $(pwd)/codex/rules ~/.codex/rules
 ln -sfn $(pwd)/codex/hooks ~/.codex/hooks
@@ -160,22 +159,6 @@ if prompted, run `codex` once and complete sign-in. keep your env vars loaded be
 
 this repo targets the newer codex harness layout built around `AGENTS.md`, `rules/`, and `skills/`.
 codex-managed system skills should stay in `~/.codex/skills/.system`, not in this repo.
-
-### clipaste (paste images into claude code over ssh)
-
-claude code can't paste clipboard images when it runs on a remote machine over ssh -
-the clipboard is local and ssh doesn't forward it. [clipaste](https://github.com/hqhq1025/clipaste)
-bridges your local clipboard to the remote. run this on your **local** mac (the one
-with the clipboard), not the remote:
-
-```bash
-cd clipaste
-./setup-local.sh user@remote-host        # add -p PORT for a non-default ssh port
-```
-
-on a macos remote, paste with the `clipaste-paste` helper inside the remote claude
-code session (it prints an image path to reference). see `clipaste/README.md` for
-details, verification, and a no-daemon fallback.
 
 ## structure
 
@@ -200,8 +183,7 @@ cursor/
 codex/
   setup.sh                 # codex installer (copy or --link)
   config.toml              # model, approval, sandbox, and mcp config
-  AGENTS.md                # codex instructions plus local skill inventory
-  instructions.md          # thin pointer back to AGENTS.md
+  AGENTS.md                # global instructions
   hooks.json               # codex lifecycle hooks
   hooks/
     expose-worktrees.sh    # surfaces managed codex worktrees as sibling symlinks
@@ -212,13 +194,8 @@ codex/
   skills/                  # shared: setup.sh also installs these for claude
     plan/                  # implementation planning skill
     commit-message/        # commit title generation skill
-    worktree-merge/        # worktree merge and cleanup skill
     code-reviewer/         # manual-use only review skill
     code-simplifier/       # manual-use only simplification skill
     thermo-nuclear-code-quality-review/
                             # manual-use strict maintainability review skill
-
-clipaste/
-  setup-local.sh           # local-side installer for clipboard image paste over ssh
-  README.md                # clipaste setup, usage on a macos remote, and fallback
 ```
