@@ -35,7 +35,7 @@ open claude code and paste this:
 Install harness-configs: run git clone --depth 1 https://github.com/tomzhengy/harness-configs.git ~/.claude/skills/_harness-configs && cd ~/.claude/skills/_harness-configs && ./setup.sh
 ```
 
-claude will clone the repo and run the setup script. the script merges settings into your existing config (preserves custom hooks and removes the old per-edit lint command), appends CLAUDE.md instructions, and copies skills into place. existing files are backed up before modification.
+claude will clone the repo and run the setup script. the script merges settings into your existing config (preserves custom hooks and removes the old per-edit lint command and proxy routing), appends CLAUDE.md instructions, and copies skills into place. existing files are backed up before modification.
 
 requires `jq` (`brew install jq` on macOS, `sudo apt-get install jq` on linux).
 
@@ -101,11 +101,7 @@ restart cursor (or reload mcp servers in settings) after editing.
 
 ### cursor cli permissions
 
-`cursor/cli-config.json` is a reference template that grants the cursor cli (cursor-agent) full permissions: every shell command, read, write, web fetch, and mcp tool is auto-allowed with an empty deny list. copy it to `~/.cursor/cli-config.json` (global config):
-
-```bash
-cp cursor/cli-config.json ~/.cursor/cli-config.json
-```
+`cursor/cli-config.json` is a reference template that grants the cursor cli (cursor-agent) full permissions: every shell command, read, write, web fetch, and mcp tool is auto-allowed with an empty deny list. merge its `permissions` into `~/.cursor/cli-config.json` (global config). do not copy over the live file, since the cli also stores its own settings there.
 
 note: this is the persistent equivalent of running with `--force` / `--yolo`. only the cursor cli reads `cli-config.json`; the cursor ide app has its own auto-run setting in the app settings ui.
 
