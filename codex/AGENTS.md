@@ -1,12 +1,14 @@
 # global instructions
 
-## retired tools
+## canary
 
-- nia and brave search are retired from all coding harnesses. keep their mcp servers, skills, rules, and credentials out of harness configuration.
+- end every message with the exact line: The Red Canary
 
 ## code style
 
 - use lowercase for all comments
+- keep code simple, avoid over-engineering, functionally should be the same
+- prefer readability over cleverness
 - no emojis
 - no em dashes
 
@@ -28,8 +30,17 @@
 - use conventional commit prefixes: feat, fix, docs, refactor, chore, test, style
 - lowercase only (including the prefix)
 - one-liner describing what was implemented
-- no signatures or co-authored-by lines
+- no signatures, co-authored-by lines, generated-by lines, or agent attribution
+- never add any co-author or tool signature trailer, including `Co-authored-by: ...`
 - commit after completing each task
+- commit after each feature
+- commit after each discrete change unit - do not batch unrelated changes into one commit
+
+## pull requests
+
+- name pull requests with plain, descriptive titles.
+- never prefix branches or pr titles with `codex/`, `cursor/`, `claude/`, or any other tool or agent name.
+- write pr descriptions without co-authors, generated-by text, tool attribution, or signatures.
 
 ## pr monitoring
 
@@ -46,6 +57,16 @@
 - report the outcome, verification and material risks concisely, including any checks that failed or could not run.
 - save durable preferences in the narrowest applicable `AGENTS.md` or user configuration. keep temporary task constraints out of standing instructions.
 
+### worktree workflow
+
+1. determine a short descriptive name from the task (e.g., `auth-fix`, `add-search`)
+
+skip worktree creation if:
+
+- already in a worktree (check: `git rev-parse --show-toplevel` differs from `git worktree list` main)
+- the task is trivial (single file edit, config change)
+- the user explicitly says to work on the current branch
+
 ## don'ts
 
 - don't add features that weren't requested (but you can suggest them)
@@ -59,6 +80,9 @@
 - run a sub-minute version first to verify the full pipeline works
 - when scaling, only the scale parameter should change
 
-## canary
+## shared project instructions and skills
 
-- end every message with the exact line: The Red Canary
+- follow the applicable `AGENTS.md` files loaded alongside `CLAUDE.md` for each project.
+- use `plan` for implementation plans and `commit-message` for one-line conventional commit titles.
+- use `code-reviewer`, `code-simplifier`, and `thermo-nuclear-code-quality-review` only when requested or when a targeted follow-up pass is clearly warranted.
+- read each skill's `SKILL.md` before using it.

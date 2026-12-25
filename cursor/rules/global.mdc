@@ -5,10 +5,6 @@ alwaysApply: true
 
 # global instructions
 
-## retired tools
-
-- nia and brave search are retired from all coding harnesses. keep their mcp servers, skills, rules, and credentials out of harness configuration.
-
 ## canary
 
 - end every message with the exact line: The Red Canary
@@ -19,7 +15,7 @@ alwaysApply: true
 - keep code simple, avoid over-engineering, functionally should be the same
 - prefer readability over cleverness
 - no emojis
-- no em dashes - use hyphens or colons instead
+- no em dashes
 
 ## javascript/typescript
 
@@ -29,12 +25,6 @@ alwaysApply: true
 
 - use uv for everything: uv run, uv pip, uv venv
 - use `hf` cli instead of `huggingface-cli` (deprecated)
-
-## clipboard
-
-- clipaste bridges my local mac clipboard to this host over the ssh tunnel. when i say "look at my clipboard", "check my clipboard", "what did i copy", "paste this", or anything similar, run `clipaste-paste`, take the path it prints, and inspect that file with the appropriate file or image tool.
-- if it reports "no image on clipboard", tell me to screenshot or copy an image first. do not guess.
-- never trust a path i paste as plain text via cmd+v (e.g. `/Users/.../.cache/clipaste/shot-*.png`). that is my local mac's path and this host cannot read it. always re-fetch with `clipaste-paste` instead.
 
 ## bash
 
@@ -53,9 +43,16 @@ alwaysApply: true
 
 ## pull requests
 
-- name pull requests like a human would: a plain, descriptive title (e.g. "add search to settings page")
-- never prefix branches or pr titles with `codex/`, `cursor/`, `claude/`, or any other tool/agent name
-- write pr descriptions as a human would, no co-authors, generated-by text, tool attribution, or signatures
+- name pull requests with plain, descriptive titles.
+- never prefix branches or pr titles with `codex/`, `cursor/`, `claude/`, or any other tool or agent name.
+- write pr descriptions without co-authors, generated-by text, tool attribution, or signatures.
+
+## pr monitoring
+
+- automatically monitor each pr you open in this session every 15 minutes until merged or closed. keep one watcher per pr. never use cloud watchers.
+- check ci, mergeability and review feedback directly. delegate only substantive investigation or fixes when useful. skip delegation on quiet checks.
+- fix conflicts, failing checks and valid review findings on the existing branch. verify, push, reply and resolve threads where supported. never merge or open a duplicate pr.
+- keep one compact findings table with time, finding, action and status. update the scan count and last check time even when nothing changed.
 
 ## behavior
 
@@ -63,17 +60,11 @@ alwaysApply: true
 - respect the existing architecture and resolve material design decisions before implementing changes.
 - format edited files as you go. when the change is complete, run the relevant lint, type checks or tests before committing.
 - report the outcome, verification and material risks concisely, including any checks that failed or could not run.
-- save durable preferences in the narrowest applicable `AGENTS.md` or `.cursor/rules/` or user configuration. keep temporary task constraints out of standing instructions.
+- save durable preferences in the narrowest applicable `AGENTS.md`, `.cursor/rules/` or user configuration. keep temporary task constraints out of standing instructions.
 
 ### worktree workflow
 
-when starting a non-trivial task (not config tweaks, not quick fixes):
-
 1. determine a short descriptive name from the task (e.g., `auth-fix`, `add-search`)
-2. create a worktree: `git worktree add ../$(basename $PWD)-<name> -b <name>` (plain branch name, no `cursor/` prefix)
-3. cd into the new worktree directory
-4. do all work there
-5. when done, tell the user the branch name and worktree path
 
 skip worktree creation if:
 
@@ -93,3 +84,10 @@ skip worktree creation if:
 - validate at small scale before scaling up
 - run a sub-minute version first to verify the full pipeline works
 - when scaling, only the scale parameter should change
+
+## shared project instructions and skills
+
+- follow the applicable `AGENTS.md` files loaded alongside `CLAUDE.md` for each project.
+- use `plan` for implementation plans and `commit-message` for one-line conventional commit titles.
+- use `code-reviewer`, `code-simplifier`, and `thermo-nuclear-code-quality-review` only when requested or when a targeted follow-up pass is clearly warranted.
+- read each skill's `SKILL.md` before using it.
