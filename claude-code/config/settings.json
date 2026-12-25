@@ -1,4 +1,9 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "allow": [
       "Read",
@@ -92,16 +97,6 @@
     "deny": [],
     "defaultMode": "bypassPermissions"
   },
-  "model": "claude-fable-5[1m]",
-  "env": {
-    "ANTHROPIC_BASE_URL": "http://127.0.0.1:8317",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION": "gpt-5.6-sol",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "GPT-5.6 Sol",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "GPT-5.6 Sol through local CLIProxyAPI",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES": "effort,xhigh_effort,max_effort,thinking,adaptive_thinking,interleaved_thinking",
-    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "372000"
-  },
-  "effortLevel": "high",
   "hooks": {
     "SessionStart": [
       {
@@ -109,69 +104,6 @@
           {
             "type": "command",
             "command": "~/.claude/expose-worktrees.sh"
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "permission_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "idle_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "auth_success",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "elicitation_dialog",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
-          }
-        ]
-      },
-      {
-        "matcher": "plan_mode_response",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Ping.aiff",
-            "async": true
           }
         ]
       }
@@ -186,34 +118,37 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Glass.aiff",
-            "async": true
-          }
-        ]
-      }
     ]
   },
   "statusLine": {
     "type": "command",
-    "command": "~/.claude/statusline-command.sh",
-    "refreshInterval": 30
+    "command": "~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
+    "codex@openai-codex": true,
+    "frontend-design@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true
   },
-  "extraKnownMarketplaces": {},
-  "fastMode": false,
+  "extraKnownMarketplaces": {
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    }
+  },
   "ultracode": false,
-  "theme": "light",
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  },
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
   "verbose": true,
   "agentPushNotifEnabled": false,
-  "skipAutoPermissionPrompt": true,
-  "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true
+  "skipAutoPermissionPrompt": true
 }
