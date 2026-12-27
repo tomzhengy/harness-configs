@@ -1,9 +1,8 @@
-model = "gpt-5.6-sol"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 personality = "pragmatic"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
-service_tier = "default"
 
 [mcp_servers.github]
 command = "bunx"
@@ -19,33 +18,3 @@ fast_mode = true
 # preempt the full access warning prompt since we always run with full access
 [notice]
 hide_full_access_warning = true
-
-[projects."/Users/minitom/workspaces/harness-configs"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/.claude/jobs/b030e069/tmp/codex-impl-test"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/workspaces/freesolo-co"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/Documents/Codex/2026-07-10/let-s-set-up-a-scheduled"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/Documents/Codex/2026-07-10/hi"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/Documents/Codex/2026-07-10/helpme-create-a-scheduled-task-for"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/.claude/jobs/04ae36e0/tmp/entropy-measure"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/workspaces/freesolo-co/flash"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/workspaces/freesolo-co/flash-testing"]
-trust_level = "trusted"
-
-[projects."/Users/minitom/workspaces/config"]
-trust_level = "trusted"

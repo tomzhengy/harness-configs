@@ -64,7 +64,7 @@ echo "=================================="
 echo ""
 
 # create target directories
-mkdir -p "$CLAUDE_DIR" "$CLAUDE_DIR/agents" "$CLAUDE_DIR/rules" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/scripts"
+mkdir -p "$CLAUDE_DIR" "$CLAUDE_DIR/skills"
 
 # --- settings.json ---
 echo "settings.json:"
@@ -81,10 +81,23 @@ elif [ ! -f "$TARGET_SETTINGS" ]; then
     echo "  copied settings.json (new install)"
 else
     backup_file "$TARGET_SETTINGS"
-    # remove only the old harness lint hook, preserving custom commands
+    # remove the old harness lint hook and proxy routing, preserving custom values
     legacy_lint="[ -f bun.lockb ] && grep -q '\"lint\"' package.json 2>/dev/null && bun run lint 2>/dev/null || true"
     jq -s --arg legacy_lint "$legacy_lint" '
-        (.[0] | del(.hooks.PostToolUse[]? | select(.matcher == "Edit|Write") |
+        # the proxy at this address is no longer part of the harness
+        def drop_legacy_proxy:
+            if .env.ANTHROPIC_BASE_URL? == "http://127.0.0.1:8317" then
+                del(.env.ANTHROPIC_BASE_URL) |
+                if .env.ANTHROPIC_CUSTOM_MODEL_OPTION == "gpt-5.6-sol" then
+                    .env |= with_entries(select(.key | startswith("ANTHROPIC_CUSTOM_MODEL_OPTION") | not))
+                else . end |
+                if .env.CLAUDE_CODE_MAX_CONTEXT_TOKENS == "372000" then del(.env.CLAUDE_CODE_MAX_CONTEXT_TOKENS) else . end |
+                if .model == "claude-fable-5[1m]" then del(.model) else . end |
+                if .model == "gpt-5.6-sol" then del(.model) else . end |
+                if .effortLevel == "high" then del(.effortLevel) else . end
+            else . end;
+
+        (.[0] | drop_legacy_proxy | del(.hooks.PostToolUse[]? | select(.matcher == "Edit|Write") |
             .hooks[]? | select(. == {type: "command", command: $legacy_lint}))) as $base | .[1] as $patch |
 
         # merge permissions.allow: union
@@ -216,32 +229,10 @@ install_file "$SRC_DIR/config/expose-worktrees.sh" "$CLAUDE_DIR/expose-worktrees
 chmod +x "$CLAUDE_DIR/expose-worktrees.sh"
 echo ""
 
-# --- scripts ---
-echo "scripts:"
-for file in "$SRC_DIR/scripts/"*; do
-    [ -f "$file" ] || continue
-    install_file "$file" "$CLAUDE_DIR/scripts/$(basename "$file")"
-    chmod +x "$CLAUDE_DIR/scripts/$(basename "$file")"
-done
-echo ""
-
-# --- agents ---
-echo "agents:"
-if [ "$MODE" = "link" ]; then
-    rm -rf "$CLAUDE_DIR/agents"
-    ln -sfn "$SRC_DIR/agents" "$CLAUDE_DIR/agents"
-    echo "  linked agents/"
-else
-    for file in "$SRC_DIR/agents/"*; do
-        [ -f "$file" ] || continue
-        install_file "$file" "$CLAUDE_DIR/agents/$(basename "$file")"
-    done
-fi
-echo ""
-
 # --- skills ---
+# shared with codex
 echo "skills:"
-for skill_dir in "$SRC_DIR/skills/"*/; do
+for skill_dir in "$SRC_DIR/../codex/skills/"*/; do
     [ -d "$skill_dir" ] || continue
     skill_name="$(basename "$skill_dir")"
     if [ "$MODE" = "link" ]; then
